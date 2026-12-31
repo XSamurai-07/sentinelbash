@@ -3,6 +3,7 @@
 export LC_ALL=C
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 DATA_DIR=${SENTINEL_DATA:-/var/lib/sentinelbash}
+PORT=${SENTINEL_PORT:-9090}   # The tests use another folder and port.
 
 stop() { printf '%s\n' "$1" >&2; exit 1; }
 

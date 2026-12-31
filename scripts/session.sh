@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-SESSION_DIR=/var/lib/sentinelbash/sessions
+SESSION_DIR=${SENTINEL_DATA:-/var/lib/sentinelbash}/sessions
 USERS_FILE=/etc/sentinelbash/users
 
 redirect() {

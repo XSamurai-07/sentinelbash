@@ -40,7 +40,7 @@ for item in "$queue"/*.msg; do
   [[ $count =~ ^[1-9][0-9]{0,5}$ ]] || { mv "$item" "$queue/failed/"; waiting=1; continue; }
 
   for attempt in 1 2 3; do
-    if { printf '%s\n' "$message" > /dev/tcp/127.0.0.1/9090; } 2> /dev/null; then
+    if { printf '%s\n' "$message" > /dev/tcp/127.0.0.1/$PORT; } 2> /dev/null; then
       for check in 1 2 3 4 5; do
         if is_saved "$id" "$count"; then saved=1; break 2; fi
         sleep 0.5

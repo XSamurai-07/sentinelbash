@@ -80,7 +80,7 @@ load_host() {
   local rows kind a b c d e f
   host=unknown address=unknown
   mTime='' mAge='' cpu='' ram='' disk='' uptime=''
-  pTime='' pAge='' ports=0 offPolicy=0 vTime='' vAge='' cTime='' authAge='' nTime='' nAge=''
+  pTime='' pAge='' ports=0 offPolicy=0 vTime='' vAge='' authAge='' nTime='' nAge=''
   units=$'\n' workerRows='' portAddress=() portNumber=() portMatch=() portAlert=()
   rows=$(query "SELECT 'H', hostname, private_ip FROM servers WHERE server_id = $SERVER;
     SELECT 'M', sample_utc, TIMESTAMPDIFF(SECOND, sample_utc, UTC_TIMESTAMP()), cpu_pct, ram_pct, disk_pct, uptime_s
@@ -89,18 +89,18 @@ load_host() {
       COALESCE((SELECT MAX(a.alert_id) FROM security_alerts a WHERE a.server_id = p.server_id AND a.rule_id = 'NET-01'
         AND a.policy_version <> 'demo' AND a.subject = CONCAT(p.address, ':', p.port)), 0)
       FROM listening_ports p WHERE p.server_id = $SERVER AND p.sample_utc =
-        (SELECT MAX(sample_utc) FROM listening_ports WHERE server_id = $SERVER)
+        (SELECT sample_utc FROM listening_ports WHERE server_id = $SERVER ORDER BY sample_utc DESC LIMIT 1)
       ORDER BY p.policy_match, p.port, p.address;
     SELECT 'V', sample_utc, TIMESTAMPDIFF(SECOND, sample_utc, UTC_TIMESTAMP()), unit_name, state
       FROM service_status WHERE server_id = $SERVER AND unit_name NOT LIKE 'worker-%' AND sample_utc =
-        (SELECT MAX(sample_utc) FROM service_status WHERE server_id = $SERVER AND unit_name NOT LIKE 'worker-%');
+        (SELECT sample_utc FROM service_status WHERE server_id = $SERVER AND unit_name NOT LIKE 'worker-%' ORDER BY sample_utc DESC LIMIT 1);
     SELECT 'N', sample_utc, TIMESTAMPDIFF(SECOND, sample_utc, UTC_TIMESTAMP())
       FROM network_connections WHERE server_id = $SERVER ORDER BY sample_utc DESC LIMIT 1;
     SELECT 'W', w.unit_name, w.state, w.sample_utc, TIMESTAMPDIFF(SECOND, w.sample_utc, UTC_TIMESTAMP()),
       COALESCE((SELECT MAX(k.sample_utc) FROM service_status k WHERE k.server_id = w.server_id
         AND k.unit_name = w.unit_name AND k.state = 'ok'), '-')
       FROM service_status w WHERE w.server_id = $SERVER AND w.unit_name LIKE 'worker-%' AND w.sample_utc =
-        (SELECT MAX(sample_utc) FROM service_status WHERE server_id = $SERVER AND unit_name LIKE 'worker-%')
+        (SELECT sample_utc FROM service_status WHERE server_id = $SERVER AND unit_name LIKE 'worker-%' ORDER BY sample_utc DESC LIMIT 1)
       ORDER BY w.unit_name") || return 1
   while IFS=$'\t' read -r kind a b c d e f; do
     case $kind in
@@ -291,10 +291,11 @@ network() {
 
   gap; section 'Active remote sessions'
   rows=$(query "SELECT (SELECT MIN(o.sample_utc) FROM network_connections o WHERE o.server_id = n.server_id
+        AND o.sample_utc > n.sample_utc - INTERVAL 1 DAY
         AND o.local_endpoint = n.local_endpoint AND o.peer_endpoint = n.peer_endpoint),
       n.local_endpoint, n.peer_endpoint FROM network_connections n
     WHERE n.server_id = $SERVER AND n.state <> 'NONE'
-      AND n.sample_utc = (SELECT MAX(sample_utc) FROM network_connections WHERE server_id = $SERVER)
+      AND n.sample_utc = (SELECT sample_utc FROM network_connections WHERE server_id = $SERVER ORDER BY sample_utc DESC LIMIT 1)
       AND n.peer_endpoint NOT LIKE '127.%' AND n.peer_endpoint NOT LIKE '[::1]%'
     ORDER BY n.local_endpoint, n.peer_endpoint LIMIT 50") || rows=''
   grid 'FIRST SEEN · UTC' SERVICE 'REMOTE ADDRESS' DIRECTION
@@ -362,8 +363,8 @@ alert_sql() {
 # Read the counters, the chosen alerts and the most urgent unresolved alert.
 # Position 0 is the urgent alert. The list starts at position 1.
 load_alerts() {
-  local where=${1:-1=1} rows kind id rule subject opened severity state events span account accounts version i
-  rows=$(query "SELECT 'S', status, COUNT(*) FROM security_alerts GROUP BY status;
+  local where=${1:-1=1} totals=${2:-1=1} rows kind id rule subject opened severity state events span account accounts version i
+  rows=$(query "SELECT 'S', a.status, COUNT(*) FROM security_alerts a WHERE $totals GROUP BY a.status;
     $(alert_sql P "a.status <> 'resolved'" "CASE a.status WHEN 'open' THEN 0 ELSE 1 END,
       CASE a.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END,
       a.opened_utc DESC, a.alert_id DESC LIMIT 1")
@@ -379,7 +380,7 @@ load_alerts() {
     esac
     aId[i]=$id aRule[i]=$rule aSubject[i]=$(esc "$subject") aOpened[i]=$opened aLevel[i]=$severity
     aEvents[i]=$events aSpan[i]=$span aAccount[i]=$(esc "$account") aAccounts[i]=$accounts
-    aMark[i]=''; if [[ $version == demo ]]; then aMark[i]=' &nbsp; · &nbsp; sample'; fi
+    aVersion[i]=$(esc "$version") aMark[i]=''; if [[ $version == demo ]]; then aMark[i]=' &nbsp; · &nbsp; sample'; fi
     case $state in open) aState[i]=0 ;; acknowledged) aState[i]=1 ;; *) aState[i]=2 ;; esac
     case $rule in
       SSH-01) aName[i]='Repeated SSH login failures' ;;
@@ -682,7 +683,7 @@ replay() {
   if (( current < steps )); then action "replay:$id:$((current+1))" 'Next attempt →'
   else action "id:$id" "Inspect alert #$id →"; fi
   end; end
-  other; card 20; mono 'RULE &nbsp; / &nbsp; SSH-01' "$cyan"; gap 10
+  other; card 20; mono "RULE &nbsp; / &nbsp; SSH-01 &nbsp; · &nbsp; ${aVersion[1]}" "$cyan"; gap 10
   b "$current of $steps failures" "$ink" 5; gap 10
   f "$text" 3 'Trigger when a single source records five failures within five minutes.'
   gap 20; rule; gap 14
@@ -717,22 +718,58 @@ history() {
 }
 
 reports() {
-  local rows good=0 bad=0 netText=unknown serviceText=unknown
+  local rows good=0 bad=0 netText=unknown serviceText=unknown label='All saved records' csv=export.cgi file name found=0
+  if [[ -n $from ]]; then label="$from to $to UTC" csv="export.cgi?from=$from&amp;to=$to"; fi
   if [[ -n $pTime ]]; then netText="$offPolicy of $ports TCP listeners outside policy · $(short_time "$pTime") UTC"; fi
   if [[ -n $vTime ]]; then serviceText="$servicesUp of $services running · $(short_time "$vTime") UTC"; fi
   rows=$(query "SELECT COALESCE(SUM(CASE WHEN result = 'PASS' THEN 1 ELSE 0 END), 0),
-    COALESCE(SUM(CASE WHEN result = 'FAIL' THEN 1 ELSE 0 END), 0) FROM authentication_logs") || rows='unknown unknown'
+    COALESCE(SUM(CASE WHEN result = 'FAIL' THEN 1 ELSE 0 END), 0) FROM authentication_logs WHERE $(period_sql time_utc)") || rows='unknown unknown'
   read -r good bad <<< "$rows"
   table "$green" 18; echo '<td>'; b 'Security report'; gap 6
-  dim "All saved records · $total incidents"
+  dim "$label · $total incidents"
   echo '</td><td align="right">'
-  printf '<a download="sentinelbash-alerts.csv" href="export.cgi">'; b '↓ Download CSV' "$mint"; echo '</a>'; end
+  printf '<a download="sentinelbash-alerts.csv" href="%s">' "$csv"; b '↓ Download CSV' "$mint"; echo '</a>'; end
+  card; echo '<form action="reports.cgi" method="get"><label>'; f "$text" 2 'From '
+  printf '<input type="date" name="from" value="%s" required></label> &nbsp; <label>' "$from"; f "$text" 2 'to '
+  printf '<input type="date" name="to" value="%s" required></label> &nbsp; <button type="submit">Show period</button>' "$to"
+  if [[ -n $from ]]; then echo ' &nbsp; '; link reports 'Show everything'; fi
+  echo '</form>'; end
   gap; grid CATEGORY SUMMARY
   row; dim 'Incident status'; next; f "$ink" 3 "$pending open · $ack acknowledged · $resolved resolved"; finish
   row; dim 'SSH authentication'; next; f "$ink" 3 "$good successful logins · $bad failed attempts"; finish
   row; dim 'Network policy'; next; f "$ink" 3 "$netText"; finish
   row; dim 'Host services'; next; f "$ink" 3 "$serviceText"; finish; closegrid
+
+  gap; section 'Saved daily and weekly reports'
+  grid REPORT 'STARTS ON' FILE
+  for file in $(cd "$REPORT_DIR" 2> /dev/null && ls -1 | sort -t- -k2 -r | head -n 30); do
+    if [[ ! $file =~ ^((daily|weekly)-(20[0-9]{2}-[01][0-9]-[0-3][0-9]))\.html$ ]]; then continue; fi
+    name=${BASH_REMATCH[1]} found=1
+    row; b "${BASH_REMATCH[2]}" "$text" 2; next; mono "${BASH_REMATCH[3]}"; next
+    printf '<a href="saved_report.cgi?name=%s">' "$name"; f "$cyan" 2 'Open report →'; echo '</a>'; finish
+  done
+  if (( ! found )); then echo '<tr><td colspan="3">'; dim 'No saved report yet.'; finish; fi
+  closegrid
   gap; section 'Export preview'; queue
+}
+
+# The Reports page and the CSV file accept a period: from=2026-12-27&to=2026-12-31
+REPORT_DIR=${SENTINEL_DATA:-/var/lib/sentinelbash}/reports
+
+real_date() { [[ $1 =~ ^20[0-9]{2}-[01][0-9]-[0-3][0-9]$ && $(date -u -d "$1" +%F 2> /dev/null) == "$1" ]]; }
+
+read_period() {
+  from='' to=''
+  if [[ -z ${QUERY_STRING:-} ]]; then return 0; fi
+  [[ $QUERY_STRING =~ ^from=([0-9-]{10})\&to=([0-9-]{10})$ ]] || return 1
+  from=${BASH_REMATCH[1]} to=${BASH_REMATCH[2]}
+  real_date "$from" && real_date "$to" && [[ ! $from > $to ]]
+}
+
+# Both days are included.
+period_sql() { # column
+  if [[ -z $from ]]; then printf '1=1'
+  else printf "%s >= '%s' AND %s < '%s' + INTERVAL 1 DAY" "$1" "$from" "$1" "$to"; fi
 }
 
 # ---------------------------------------------------------------- pages
@@ -744,13 +781,14 @@ fail_page() {
 }
 
 show_page() {
-  local where='1=1'
+  local where='1=1' totals='1=1'
   case $1 in
+    reports) where=$(period_sql a.opened_utc) totals=$where ;;
     open)   where="a.status = 'open'" ;;
     review) where="a.status = 'acknowledged'" ;;
     closed) where="a.status = 'resolved'" ;;
   esac
-  load_alerts "$where" || fail_page '503 Service Unavailable' 'The database is not available'
+  load_alerts "$where" "$totals" || fail_page '503 Service Unavailable' 'The database is not available'
   print_page "$1" "$2"
 }
 

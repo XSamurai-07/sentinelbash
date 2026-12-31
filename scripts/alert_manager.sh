@@ -106,7 +106,7 @@ send_state() { # prefix rule subject count start opened
   fi
 }
 
-latest() { printf "(SELECT MAX(sample_utc) FROM %s WHERE server_id = %s%s)" "$1" "$server" "${2:-}"; }
+latest() { printf "(SELECT sample_utc FROM %s WHERE server_id = %s%s ORDER BY sample_utc DESC LIMIT 1)" "$1" "$server" "${2:-}"; }
 
 # NET-01
 rows=$(ask "SELECT address, port FROM listening_ports WHERE server_id = $server

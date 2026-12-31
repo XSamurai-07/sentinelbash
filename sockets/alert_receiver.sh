@@ -109,11 +109,14 @@ handle() {
   printf 'SAVED: %s is alert #%s with %s events\n' "$id" "${answer%%$'\t'*}" "${answer##*$'\t'}"
 }
 
-printf 'Listening on 127.0.0.1:9090\n'
+# Two receivers on one port would share the messages, so a second one must not start.
+if { : > "/dev/tcp/127.0.0.1/$PORT"; } 2> /dev/null; then stop "A receiver is already using port $PORT"; fi
+
+printf 'Listening on 127.0.0.1:%s\n' "$PORT"
 too_long=0
 # -d ignores the keyboard, -l listens, -k keeps listening, -w 5 is the limit for a silent connection.
 # If one connection still blocks the others, their alerts wait in the sender queue and are tried again.
-nc -d -l -k -w 5 127.0.0.1 9090 | while IFS= read -r -n "$((max_length + 1))" line; do
+nc -d -l -k -w 5 127.0.0.1 "$PORT" | while IFS= read -r -n "$((max_length + 1))" line; do
   if (( ${#line} > max_length )); then too_long=1; continue; fi
   if (( too_long )); then too_long=0; reject 'message is too long'; continue; fi
   if [[ -n $line ]]; then handle "$line"; fi
