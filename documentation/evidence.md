@@ -29,6 +29,12 @@ The pictures stay on the Mac and are not saved in Git.
 | 10 | 4 failures give no alert, 5 create alert #105 through the socket, and a bad message is rejected | step10-first-automatic-alert-2026-12-31.webp | Crop to the two small windows |
 | 11 | The overview shows alert #105 from the database, created by our own scripts (health and ports are still sample values) | `step11-overview-real-alert-2026-12-31.webp` | Browser tabs at the top |
 | 11 | Alert #105 was acknowledged, then resolved; History has one row for each action | `step11-history-review-2026-12-31.webp` | Browser tabs at the top |
+| 12 | Five workers run at the same time on the real Ubuntu, and a real unapproved port (9843) opens an alert | step12-five-workers-real-data-2026-12-31.png | - |
+| 12 | The unknown port 9843 was identified (spice-webdavd, UTM shared folder); 3 failed logins are saved but give no alert, because the limit is 5 | step12-three-failures-no-alert-2026-12-31.png | - |
+| 12 | Real wrong passwords from the Mac (15 failures) create one real alert, and port 9843 is now approved (unapproved=0) | step12-real-ssh-alert-2026-12-31.webp | - |
+| 12 | The overview shows live values from Ubuntu: CPU, memory, disk, ports, logins and the current date | step12-overview-live-values-2026-12-31.webp | Browser tabs at the top: crop |
+| 12 | Alert #107 lists its evidence, 15 real failed logins as fakeuser, and was resolved | step12-real-alert-evidence-2026-12-31.webp | Browser tabs at the top: crop |
+| 12 | The System page shows live resources, the state of each service, and the last run of the five workers | step12-system-page-live-2026-12-31.webp | Browser tabs at the top: crop |
 
 ## Results without a picture
 

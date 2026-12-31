@@ -11,13 +11,20 @@ exec 8> "$queue/lock"
 flock -w 30 8 || stop 'Another sender is still working'
 
 if (( $# > 0 )); then
-  [[ $1 =~ ^V2\;(evt[0-9]{1,18}|demo-[0-9]{1,9})\;[A-Za-z0-9:.\;-]{1,220}$ ]] || stop 'Bad message'
+  shape='^V2;(evt[0-9]{1,18}|demo-[0-9]{1,9}|(net|sys|res|svc)-[0-9]{14}-[0-9]{1,10});[]A-Za-z0-9:.;/_*@[-]{1,220}$'
+  [[ $1 =~ $shape ]] || stop 'Bad message'
   printf '%s\n' "$1" > "$queue/${BASH_REMATCH[1]}.msg"
 fi
 
 # Ask the database, because "sent" does not prove "saved".
 is_saved() { # id count
   local linked
+  if [[ $1 =~ ^(net|sys|res|svc)- ]]; then
+    linked=$(mariadb -N -B sentinelbash -e "SELECT COUNT(*) FROM security_alerts
+      WHERE message_id = '$1'" < /dev/null) || return 1
+    (( linked == 1 ))
+    return
+  fi
   linked=$(mariadb -N -B sentinelbash -e "SELECT COUNT(*) FROM alert_events e
     JOIN security_alerts a ON a.alert_id = e.alert_id
     WHERE a.message_id = '$1'" < /dev/null) || return 1

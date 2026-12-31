@@ -5,20 +5,68 @@ source "$(dirname "${BASH_SOURCE[0]}")/../scripts/common.sh"
 
 limit=$(number_setting thresholds.conf ssh_failures 2 1000)
 policy=$(name_setting thresholds.conf ssh_policy)
+disk_warning=$(number_setting thresholds.conf disk_warning 1 99)
+load_high=$(number_setting thresholds.conf load_high 1 99)
+load_checks=$(number_setting thresholds.conf load_checks 2 20)
 max_length=256
 
 reject() { printf 'REJECTED: %s\n' "$1" >&2; }
+
+# Save an alert about a port, the disk, high use or a service.
+# Here too, the database must hold the check that proves it.
+save_state() { # uses the checked values from handle
+  local proof severity=medium answer column
+  local here="server_id = $server AND sample_utc"
+  case $rule in
+    NET-01)
+      [[ $source =~ ^(\*|[0-9.]+|\[[0-9a-f:.]+\]):[0-9]{1,5}$ ]] || { reject 'bad port'; return; }
+      proof="(SELECT COUNT(*) FROM listening_ports WHERE $here = '$opened' AND policy_match = 0
+        AND address = '${source%:*}' AND port = ${source##*:}) > 0" ;;
+    SYS-01)
+      [[ $source == /var ]] || { reject 'bad disk'; return; }
+      proof="(SELECT COUNT(*) FROM system_metrics WHERE $here = '$opened' AND disk_pct > $disk_warning) > 0" ;;
+    RES-01)
+      case $source in cpu) column=cpu_pct ;; memory) column=ram_pct ;; *) reject 'bad resource'; return ;; esac
+      (( count >= load_checks )) || { reject 'bad count'; return; }
+      proof="(SELECT COUNT(*) FROM system_metrics WHERE $here BETWEEN '$first' AND '$last'
+        AND $column > $load_high) >= $count" ;;
+    SVC-01)
+      [[ $source =~ ^[A-Za-z0-9@._-]{1,64}$ ]] || { reject 'bad service'; return; }
+      severity=high
+      proof="(SELECT COUNT(*) FROM service_status WHERE $here = '$opened' AND unit_name = '$source'
+        AND state IN ('inactive', 'failed')) > 0" ;;
+  esac
+  answer=$(mariadb -N -B sentinelbash -e "
+    INSERT INTO security_alerts (server_id, message_id, rule_id, subject,
+        opened_utc, severity, status, policy_version)
+      SELECT $server, '$id', '$rule', '$source', '$opened', '$severity', 'open', '$rule-v1' FROM DUAL
+      WHERE NOT EXISTS (SELECT 1 FROM security_alerts WHERE message_id = '$id') AND $proof;
+    SELECT alert_id FROM security_alerts WHERE message_id = '$id' AND rule_id = '$rule'
+      AND subject = '$source' AND server_id = $server;" < /dev/null) ||
+    { reject "$id: the database did not save it"; return; }
+  [[ -n $answer ]] || { reject "$id: no matching check in the database"; return; }
+  printf 'SAVED: %s is alert #%s (%s %s)\n' "$id" "$answer" "$rule" "$source"
+}
 
 handle() {
   local version id rule server opened source count first last extra answer
   IFS=';' read -r version id rule server opened source count first last extra <<< "$1"
 
   [[ $version == V2 && -n $last && -z $extra ]] || { reject 'unknown version or wrong number of fields'; return; }
-  [[ $id =~ ^(evt[0-9]{1,18}|demo-[0-9]{1,9})$ ]] || { reject 'bad alert ID'; return; }
-  [[ $rule == SSH-01 ]]              || { reject 'unknown rule'; return; }
+  case $rule in
+    SSH-01) [[ $id =~ ^(evt[0-9]{1,18}|demo-[0-9]{1,9})$ ]] ;;
+    NET-01) [[ $id =~ ^net-[0-9]{14}-[0-9]{1,10}$ ]] ;;
+    SYS-01) [[ $id =~ ^sys-[0-9]{14}-[0-9]{1,10}$ ]] ;;
+    RES-01) [[ $id =~ ^res-[0-9]{14}-[0-9]{1,10}$ ]] ;;
+    SVC-01) [[ $id =~ ^svc-[0-9]{14}-[0-9]{1,10}$ ]] ;;
+    *) reject 'unknown rule'; return ;;
+  esac || { reject 'bad alert ID'; return; }
   [[ $server =~ ^[1-9][0-9]{0,5}$ ]] || { reject 'bad server number'; return; }
-  valid_ip "$source"                 || { reject 'bad address'; return; }
-  [[ $count =~ ^[1-9][0-9]{0,5}$ ]] && (( count >= limit )) || { reject 'bad count'; return; }
+  [[ $count =~ ^[1-9][0-9]{0,5}$ ]]  || { reject 'bad count'; return; }
+  if [[ $rule == SSH-01 ]]; then
+    valid_ip "$source" || { reject 'bad address'; return; }
+    (( count >= limit )) || { reject 'bad count'; return; }
+  fi
 
   # 2026-12-31T10:00:05Z becomes 2026-12-31 10:00:05
   local name value
@@ -30,6 +78,8 @@ handle() {
     printf -v "$name" '%s' "$value"
   done
   [[ ! $first > $opened && ! $opened > $last ]] || { reject 'times are in the wrong order'; return; }
+
+  if [[ $rule != SSH-01 ]]; then save_state; return; fi
 
   # The alert is saved only if the database really holds that many failures.
   answer=$(mariadb -N -B sentinelbash -e "

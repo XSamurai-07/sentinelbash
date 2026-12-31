@@ -68,6 +68,282 @@ logout_form() {
   printf '<button type="submit">Log out</button></form>'
 }
 
+# ---------------------------------------------------------------- the monitored server
+
+CONFIG=/opt/sentinelbash/config
+SERVER=$(sed -n 's/^server_id=\([1-9][0-9]\{0,5\}\)$/\1/p' "$CONFIG/server.conf" | head -n 1)
+SERVER=${SERVER:-1}
+CURRENT=300   # A check older than 5 minutes is shown as old.
+
+# Read the latest checks once for each page.
+load_host() {
+  local rows kind a b c d e f
+  host=unknown address=unknown
+  mTime='' mAge='' cpu='' ram='' disk='' uptime=''
+  pTime='' pAge='' ports=0 offPolicy=0 vTime='' vAge='' cTime='' authAge='' nTime='' nAge=''
+  units=$'\n' workerRows='' portAddress=() portNumber=() portMatch=() portAlert=()
+  rows=$(query "SELECT 'H', hostname, private_ip FROM servers WHERE server_id = $SERVER;
+    SELECT 'M', sample_utc, TIMESTAMPDIFF(SECOND, sample_utc, UTC_TIMESTAMP()), cpu_pct, ram_pct, disk_pct, uptime_s
+      FROM system_metrics WHERE server_id = $SERVER ORDER BY sample_utc DESC LIMIT 1;
+    SELECT 'P', p.sample_utc, TIMESTAMPDIFF(SECOND, p.sample_utc, UTC_TIMESTAMP()), p.address, p.port, p.policy_match,
+      COALESCE((SELECT MAX(a.alert_id) FROM security_alerts a WHERE a.server_id = p.server_id AND a.rule_id = 'NET-01'
+        AND a.policy_version <> 'demo' AND a.subject = CONCAT(p.address, ':', p.port)), 0)
+      FROM listening_ports p WHERE p.server_id = $SERVER AND p.sample_utc =
+        (SELECT MAX(sample_utc) FROM listening_ports WHERE server_id = $SERVER)
+      ORDER BY p.policy_match, p.port, p.address;
+    SELECT 'V', sample_utc, TIMESTAMPDIFF(SECOND, sample_utc, UTC_TIMESTAMP()), unit_name, state
+      FROM service_status WHERE server_id = $SERVER AND unit_name NOT LIKE 'worker-%' AND sample_utc =
+        (SELECT MAX(sample_utc) FROM service_status WHERE server_id = $SERVER AND unit_name NOT LIKE 'worker-%');
+    SELECT 'N', sample_utc, TIMESTAMPDIFF(SECOND, sample_utc, UTC_TIMESTAMP())
+      FROM network_connections WHERE server_id = $SERVER ORDER BY sample_utc DESC LIMIT 1;
+    SELECT 'W', w.unit_name, w.state, w.sample_utc, TIMESTAMPDIFF(SECOND, w.sample_utc, UTC_TIMESTAMP()),
+      COALESCE((SELECT MAX(k.sample_utc) FROM service_status k WHERE k.server_id = w.server_id
+        AND k.unit_name = w.unit_name AND k.state = 'ok'), '-')
+      FROM service_status w WHERE w.server_id = $SERVER AND w.unit_name LIKE 'worker-%' AND w.sample_utc =
+        (SELECT MAX(sample_utc) FROM service_status WHERE server_id = $SERVER AND unit_name LIKE 'worker-%')
+      ORDER BY w.unit_name") || return 1
+  while IFS=$'\t' read -r kind a b c d e f; do
+    case $kind in
+      H) host=$(esc "$a") address=$(esc "$b") ;;
+      M) mTime=$a mAge=$b cpu=$c ram=$d disk=$e uptime=$f ;;
+      P) pTime=$a pAge=$b
+         portAddress[ports]=$(esc "$c") portNumber[ports]=$d portMatch[ports]=$e portAlert[ports]=$f
+         ports=$((ports+1)); if (( ! e )); then offPolicy=$((offPolicy+1)); fi ;;
+      V) vTime=$a vAge=$b units+="$c=$d"$'\n' ;;
+      N) nTime=$a nAge=$b ;;
+      W) workerRows+="$a"$'\t'"$b"$'\t'"$c"$'\t'"$e"$'\n'
+         if [[ $a == worker-auth && $b == ok ]]; then authAge=$d; fi ;;
+    esac
+  done <<< "$rows"
+  load_services
+}
+
+# Join the service names in config/services.conf with their latest state.
+load_services() {
+  local unit name role rest
+  services=0 servicesUp=0 serviceName=() serviceRole=() serviceState=()
+  while IFS='|' read -r unit name role; do
+    if [[ $unit == \#* || -z $name ]]; then continue; fi
+    unit=${unit%%,*} rest=''
+    if [[ $units == *$'\n'"$unit="* ]]; then rest=${units#*$'\n'"$unit="}; rest=${rest%%$'\n'*}; fi
+    serviceName[services]=$(esc "$name") serviceRole[services]=$(esc "$role") serviceState[services]=$rest
+    if [[ $rest == active ]]; then servicesUp=$((servicesUp+1)); fi
+    services=$((services+1))
+  done < "$CONFIG/services.conf"
+}
+
+is_current() { [[ -n $1 ]] && (( $1 <= CURRENT )); }
+
+# "Checked 31 Dec 14:05 UTC", with a warning when it is old.
+checked() { # time age
+  if [[ -z $1 ]]; then f "$gold" 2 'No data yet'
+  elif is_current "$2"; then dim "Checked $(short_time "$1" full) UTC"
+  else f "$gold" 2 "Old data · last check $(short_time "$1") UTC"; fi
+}
+
+port_name() { # address port
+  local a p name
+  while IFS='|' read -r a p name; do
+    if [[ $a != \#* && $p == "$2" && ( $a == "$1" || -z $1 ) ]]; then esc "$name"; return 0; fi
+  done < "$CONFIG/allowed_ports.conf"
+}
+
+navbar() {
+  echo '<header><nav aria-label="Workspace">'
+  table "$night"; echo '<td align="center" height="66">'
+  table "$night" 0 '94%'; td 39 "$night"; shield
+  echo '</td><td width="23%" nowrap>'; b Sentinel FFFFFF 5; b Bash A4B9FF 5; echo '&nbsp; &nbsp;</td>'
+  menu index Overview; menu alerts Alerts; menu logins Logins; menu network Network
+  menu system System; menu history History; menu reports Reports
+  echo '<td width="16%" align="right" nowrap>'
+  if [[ -z $mTime ]]; then mono '● NO DATA' FAC279
+  elif is_current "$mAge"; then mono '● ONLINE' 74E5C3
+  else mono '● OLD DATA' FAC279; fi
+  gap 2; f DCE6FF 2 "$host"
+  end; end; echo '</nav></header>'
+}
+
+frame() {
+  local page=$1 label=$2
+  active=$page
+  case $page in
+    hour) active=index ;;
+    open|review|closed|ssh|replay*) active=alerts ;;
+    failures) active=logins ;;
+    listeners) active=network ;;
+  esac
+  echo "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>$label | SentinelBash</title><meta name='viewport' content='width=device-width,initial-scale=1'></head>"
+  echo "<body bgcolor='#$bg' text='#$text' link='#$cyan' vlink='#$cyan' leftmargin='0' topmargin='0' marginwidth='0' marginheight='0'>"
+  navbar
+  echo '<table role="presentation" width="94%" align="center" cellspacing="0" cellpadding="0"><tr><td><main>'
+  gap 18
+  table "$bg"; echo '<td><div role="heading" aria-level="1">'; b "$label" "$ink" 6; echo '</div>'
+  echo '</td><td align="right">'; mono "$(LC_ALL=C date -u '+%d %b %Y / %H:%M UTC' | tr a-z A-Z | sed 's# / # \&nbsp; / \&nbsp; #')"
+  end; gap 16
+  case $page in replay*) replay ;; *) "$page" ;; esac
+  gap 16; rule; gap 10
+  echo '<footer>'; table "$bg"; echo '<td>'; dim "SentinelBash &nbsp; / &nbsp; $host &nbsp; · &nbsp; $address"
+  echo '</td><td align="right">'; logout_form; end; echo '</footer>'; gap
+  echo '</main></td></tr></table></body></html>'
+}
+
+# The dark card on the overview.
+host() {
+  local n percent shade label word
+  word="$servicesUp / $services services up →"
+  table "$night" 18; echo '<td>'
+  table "$night"; echo '<td>'; b 'Host health' FFFFFF 4
+  echo '</td><td align="right">'
+  if [[ -z $mTime || -z $vTime ]]; then link system 'No data yet →' FAC279
+  elif ! is_current "$mAge" || ! is_current "$vAge"; then link system "Old data · $(short_time "$mTime") →" FAC279
+  elif (( servicesUp < services )); then link system "$word" FAC279
+  else link system "$word" 8AF1CD; fi
+  end; gap 11
+  for n in 0 1 2; do
+    case $n in
+      0) percent=$cpu label=CPU shade=75DCC5 ;;
+      1) percent=$ram label=Memory shade=87A4FF ;;
+      2) percent=$disk label=Disk shade=FAC279 ;;
+    esac
+    table "$night"; td 70 "$night"; f E6EDFF 2 "$label"; next
+    bar "$percent" "$shade" 34425F 8
+    echo '</td><td width="70" align="right">'; mono "$(percent_text "$percent")" FFFFFF; end
+    if ((n<2)); then gap 16; fi
+  done
+  end
+}
+
+is_percent() { [[ $1 =~ ^([0-9]|[1-9][0-9]|100)$ ]]; }
+percent_text() { if is_percent "$1"; then printf '%s%%' "$1"; else printf 'unknown'; fi; }
+
+bar() { # percent color background height
+  local value=0
+  if is_percent "$1"; then value=$1; fi
+  echo "<table width='100%' role='presentation' cellpadding='0' cellspacing='0' bgcolor='#$3'><tr>"
+  if (( value > 0 )); then echo "<td height='$4' width='$value%' bgcolor='#$2'></td>"; fi
+  if (( value < 100 )); then echo "<td height='$4' width='$((100-value))%'></td>"; fi
+  echo '</tr></table>'
+}
+
+gauge() { # name percent color
+  table "$panel"; echo '<td>'; f "$text" 2 "$1"; echo '</td><td align="right">'; mono "$(percent_text "$2")" "$ink"; end; gap 5
+  bar "$2" "$3" E8EDF5 7
+}
+
+health() {
+  table "$panel"; echo '<td>'; b 'Host resources' "$ink" 4; echo '</td><td align="right">'; checked "$mTime" "$mAge"; end; gap 16
+  gauge CPU "$cpu" "$mint"; gap 13
+  gauge Memory "$ram" "$cyan"; gap 13
+  gauge 'Disk · /var' "$disk" "$gold"
+  if [[ $uptime =~ ^[0-9]+$ ]]; then
+    gap 13; dim "Ubuntu has been running for $((uptime/86400))d $((uptime%86400/3600))h $((uptime%3600/60))m"
+  fi
+}
+
+counts() {
+  local i word='Unapproved ports' number=$offPolicy
+  if [[ -z $pTime ]]; then number='?'; elif (( offPolicy == 1 )); then word='Unapproved port'; fi
+  table "$panel" 0
+  for i in 0 1 2 3; do
+    if ((i>0)); then space 2 "$line"; fi
+    td '25%'; card 13
+    case $i in
+      0) b "$pending" "$ink" 5; echo ' &nbsp; '; link open 'Open' ;;
+      1) b "$ack" "$cyan" 5; echo ' &nbsp; '; link review 'Acknowledged' ;;
+      2) b "$resolved" "$mint" 5; echo ' &nbsp; '; link closed 'Resolved' ;;
+      3) b "$number" "$gold" 5; echo ' &nbsp; '; link listeners "$word" ;;
+    esac
+    end
+  done
+  end
+}
+
+ports() {
+  local i name
+  grid PORT 'BIND ADDRESS' SERVICE POLICY
+  for ((i = 0; i < ports; i++)); do
+    if [[ $page == listeners && ${portMatch[i]} == 1 ]]; then continue; fi
+    row
+    if (( portMatch[i] )); then
+      mono "${portNumber[i]}" "$text"; next; mono "${portAddress[i]}"; next
+      dim "$(port_name "${portAddress[i]}" "${portNumber[i]}")"; next; f "$mint" 2 Approved
+    else
+      mono "${portNumber[i]}" "$gold"; next; mono "${portAddress[i]}" "$text"; next; f "$ink" 2 'Not on the approved list'; next
+      if (( portAlert[i] )); then link "id:${portAlert[i]}" "Unapproved · #${portAlert[i]}" "$gold"
+      else f "$gold" 2 Unapproved; fi
+    fi
+    finish
+  done
+  if [[ -z $pTime ]]; then echo '<tr><td colspan="4">'; dim 'No data yet.'; finish
+  elif [[ $page == listeners ]] && (( ! offPolicy )); then
+    echo '<tr><td colspan="4">'; f "$mint" 2 '✓ &nbsp; Every listening port is approved.'; finish
+  fi
+  closegrid
+}
+
+network() {
+  local rows first here peer name old
+  card; tab network "All listeners · $ports"; tab listeners "Off policy · $offPolicy"; end
+  section 'TCP listeners' alerts 'View alerts →'; ports
+  card; checked "$pTime" "$pAge"; gap 6
+  dim 'A bind address shows where a service listens. Firewall rules and routing determine who can reach it.'; end
+  if [[ $page != network ]]; then return 0; fi
+
+  gap; section 'Active remote sessions'
+  rows=$(query "SELECT (SELECT MIN(o.sample_utc) FROM network_connections o WHERE o.server_id = n.server_id
+        AND o.local_endpoint = n.local_endpoint AND o.peer_endpoint = n.peer_endpoint),
+      n.local_endpoint, n.peer_endpoint FROM network_connections n
+    WHERE n.server_id = $SERVER AND n.state <> 'NONE'
+      AND n.sample_utc = (SELECT MAX(sample_utc) FROM network_connections WHERE server_id = $SERVER)
+      AND n.peer_endpoint NOT LIKE '127.%' AND n.peer_endpoint NOT LIKE '[::1]%'
+    ORDER BY n.local_endpoint, n.peer_endpoint LIMIT 50") || rows=''
+  grid 'FIRST SEEN · UTC' SERVICE 'REMOTE ADDRESS' DIRECTION
+  while IFS=$'\t' read -r first here peer; do
+    if [[ -z $first ]]; then continue; fi
+    name='' old=Outgoing
+    if [[ " ${portNumber[*]-} " == *" ${here##*:} "* ]]; then
+      old=Incoming name=$(port_name '' "${here##*:}"); name=${name:-Port ${here##*:}}
+    else name="Remote port $(esc "${peer##*:}")"; fi
+    row; mono "$(short_time "$first" full)"; next; b "$name" "$text" 2; next; mono "$(esc "${peer%:*}")"; next; dim "$old"; finish
+  done <<< "$rows"
+  if [[ -z $rows ]]; then echo '<tr><td colspan="4">'; dim 'No remote connection in the last check.'; finish; fi
+  closegrid; card; checked "$nTime" "$nAge"; end
+}
+
+system() {
+  local i name state stamp good word
+  card; health; end; gap
+  section 'Service checks'
+  grid SERVICE PURPOSE 'LAST CHECK · UTC' STATE
+  for ((i = 0; i < services; i++)); do
+    row; b "${serviceName[i]}" "$text" 2; next; dim "${serviceRole[i]}"; next
+    if [[ -n $vTime ]]; then mono "$(short_time "$vTime" full)"; else dim '-'; fi
+    next
+    case ${serviceState[i]} in
+      '')              f "$gold" 2 '● Unknown' ;;
+      not-installed)   f "$gold" 2 '● Not set up yet' ;;
+      active)          if is_current "$vAge"; then f "$mint" 2 '● Running'; else f "$gold" 2 '● Running at the last check'; fi ;;
+      inactive|failed) f "$red" 2 '● Stopped' ;;
+      *)               f "$gold" 2 "● $(esc "${serviceState[i]}")" ;;
+    esac
+    finish
+  done
+  closegrid; gap
+
+  section 'Monitoring scripts'
+  grid SCRIPT 'LAST RUN · UTC' RESULT 'LAST SUCCESS · UTC'
+  while IFS=$'\t' read -r name state stamp good; do
+    if [[ -z $name ]]; then continue; fi
+    name=${name#worker-}
+    row; b "$(esc "$name")_monitor.sh" "$text" 2; next; mono "$(short_time "$stamp" full)"; next
+    if [[ $state == ok ]]; then f "$mint" 2 '● OK'; else f "$red" 2 '● Failed'; fi
+    next; if [[ $good == - ]]; then dim never; else mono "$(short_time "$good" full)"; fi
+    finish
+  done <<< "$workerRows"
+  if [[ -z $workerRows ]]; then echo '<tr><td colspan="4">'; dim 'main.sh has not run yet.'; finish; fi
+  closegrid
+}
+
 # ---------------------------------------------------------------- alerts
 
 # SQL that reads alerts. $1 marks the rows, $2 chooses and sorts them.
@@ -75,7 +351,8 @@ alert_sql() {
   local where=$2 order=$3
   printf "SELECT '%s', a.alert_id, a.rule_id, a.subject, a.opened_utc, a.severity, a.status,
     COUNT(l.event_id), COALESCE(TIMESTAMPDIFF(SECOND, MIN(l.time_utc), MAX(l.time_utc)), 0),
-    COALESCE(MIN(l.account), '-'), COUNT(DISTINCT l.account)
+    COALESCE(MIN(l.account), '-'), COUNT(DISTINCT l.account),
+    a.policy_version
     FROM security_alerts a
     LEFT JOIN alert_events e ON e.alert_id = a.alert_id
     LEFT JOIN authentication_logs l ON l.event_id = e.event_id
@@ -85,14 +362,14 @@ alert_sql() {
 # Read the counters, the chosen alerts and the most urgent unresolved alert.
 # Position 0 is the urgent alert. The list starts at position 1.
 load_alerts() {
-  local where=${1:-1=1} rows kind id rule subject opened severity state events span account accounts i
+  local where=${1:-1=1} rows kind id rule subject opened severity state events span account accounts version i
   rows=$(query "SELECT 'S', status, COUNT(*) FROM security_alerts GROUP BY status;
     $(alert_sql P "a.status <> 'resolved'" "CASE a.status WHEN 'open' THEN 0 ELSE 1 END,
       CASE a.severity WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END,
       a.opened_utc DESC, a.alert_id DESC LIMIT 1")
     $(alert_sql A "$where" 'a.opened_utc DESC, a.alert_id DESC LIMIT 100')") || return 1
   pending=0 ack=0 resolved=0 shown=0 urgent=0
-  while IFS=$'\t' read -r kind id rule subject opened severity state events span account accounts; do
+  while IFS=$'\t' read -r kind id rule subject opened severity state events span account accounts version; do
     case $kind in
       S) case $id in open) pending=$rule ;; acknowledged) ack=$rule ;; resolved) resolved=$rule ;; esac
          continue ;;
@@ -102,11 +379,14 @@ load_alerts() {
     esac
     aId[i]=$id aRule[i]=$rule aSubject[i]=$(esc "$subject") aOpened[i]=$opened aLevel[i]=$severity
     aEvents[i]=$events aSpan[i]=$span aAccount[i]=$(esc "$account") aAccounts[i]=$accounts
+    aMark[i]=''; if [[ $version == demo ]]; then aMark[i]=' &nbsp; · &nbsp; sample'; fi
     case $state in open) aState[i]=0 ;; acknowledged) aState[i]=1 ;; *) aState[i]=2 ;; esac
     case $rule in
       SSH-01) aName[i]='Repeated SSH login failures' ;;
       NET-01) aName[i]='Unapproved TCP listener' ;;
-      SYS-01) aName[i]='Disk usage above 85%' ;;
+      SYS-01) aName[i]='Disk almost full' ;;
+      RES-01) aName[i]='High CPU or memory use' ;;
+      SVC-01) aName[i]='A service stopped' ;;
       *)      aName[i]="Alert from rule $(esc "$rule")" ;;
     esac
   done <<< "$rows"
@@ -163,7 +443,7 @@ inbox() {
     rule
     table "$panel" 11
     td 78; badge "$i"; next
-    link "id:${aId[i]}" "<b>${aName[i]}</b>" "$ink" '' 3; gap 3; mono "#${aId[i]} &nbsp; · &nbsp; ${aSubject[i]}"
+    link "id:${aId[i]}" "<b>${aName[i]}</b>" "$ink" '' 3; gap 3; mono "#${aId[i]} &nbsp; · &nbsp; ${aSubject[i]}${aMark[i]}"
     echo '</td><td align="right" nowrap>'; status "$i"; gap 3; mono "$(short_time "${aOpened[i]}") UTC"; end
   done
   if (( shown == 0 )); then rule; card; f "$mint" 3 '✓ &nbsp; No alerts yet.'; end; fi
@@ -174,7 +454,7 @@ queue() {
   grid SEVERITY INCIDENT SOURCE UTC STATUS
   for ((i = 1; i <= shown; i++)); do
     if (( i % 2 )); then row; else row F6F8FB; fi
-    badge "$i"; next; link "id:${aId[i]}" "${aName[i]}" "$ink" '' 3; gap 3; mono "#${aId[i]}"
+    badge "$i"; next; link "id:${aId[i]}" "${aName[i]}" "$ink" '' 3; gap 3; mono "#${aId[i]}${aMark[i]}"
     next; mono "${aSubject[i]}" "$text"; next; mono "$(short_time "${aOpened[i]}")"; next; status "$i"; finish
   done
   if (( shown == 0 )); then
@@ -219,21 +499,26 @@ logins() {
   gap; link index '← View six-hour chart'
 }
 
-# Logins for each 15 minutes. The chart ends at the newest login record.
+# Logins for each 15 minutes. The chart ends now if the login check is current.
+# Otherwise it ends at the newest record, so old data never looks like "0 failed logins".
 chart() {
-  local bars=24 rows kind slot good bad i newest='' last=0 sumGood=0 sumBad=0 top=1 size time clock stride=8
+  local bars=24 rows kind slot good bad i newest='' last=0 sumGood=0 sumBad=0 top=1 size time clock stride=8 upto
   local pass=() fail=()
   if [[ $page == hour ]]; then bars=4 stride=1; fi
-  rows=$(query "SELECT 'N', MAX(time_utc), FLOOR(MAX(TIMESTAMPDIFF(SECOND, '1970-01-01', time_utc)) / 900)
-      FROM authentication_logs HAVING MAX(time_utc) IS NOT NULL;
+  upto='(SELECT MAX(time_utc) FROM authentication_logs)'
+  if is_current "$authAge"; then upto='UTC_TIMESTAMP()'; fi
+  rows=$(query "SELECT 'N', $upto, FLOOR(TIMESTAMPDIFF(SECOND, '1970-01-01', $upto) / 900);
     SELECT 'C', FLOOR(TIMESTAMPDIFF(SECOND, '1970-01-01', time_utc) / 900) AS slot,
       SUM(CASE WHEN result = 'PASS' THEN 1 ELSE 0 END), SUM(CASE WHEN result = 'FAIL' THEN 1 ELSE 0 END)
       FROM authentication_logs
-      WHERE time_utc > (SELECT MAX(time_utc) FROM authentication_logs) - INTERVAL 7 HOUR
+      WHERE time_utc > $upto - INTERVAL 7 HOUR
       GROUP BY slot") || rows=''
   for ((i = 0; i < bars; i++)); do pass[i]=0 fail[i]=0; done
   while IFS=$'\t' read -r kind slot good bad; do
-    if [[ $kind == N ]]; then newest=$slot last=$good; continue; fi
+    if [[ $kind == N ]]; then
+      if [[ $good =~ ^[0-9]+$ ]]; then newest=$slot last=$good; fi
+      continue
+    fi
     if [[ $kind != C ]]; then continue; fi
     i=$((slot - last + bars - 1))
     if (( i < 0 || i >= bars )); then continue; fi
@@ -249,7 +534,9 @@ chart() {
   else link hour '1 h'; echo ' &nbsp; '; b '6 h' "$mint" 2; fi
   end; gap 14
   f "$cyan" 2 "■ &nbsp;$sumGood successful"; echo ' &nbsp; &nbsp; '; f "$red" 2 "■ &nbsp;$sumBad failed"
-  gap 5; if [[ -n $newest ]]; then dim "Up to the last record · $(short_time "$newest") UTC"; else dim 'No login records yet'; fi
+  gap 5
+  if is_current "$authAge"; then dim "Up to now · $(short_time "$newest") UTC"
+  elif [[ -n $newest ]]; then dim "Up to the last record · $(short_time "$newest") UTC"; else dim 'No login records yet'; fi
   gap 12
   printf '<table width="100%%" role="img" aria-label="SSH logins per 15 minutes: %s successful, %s failed." cellpadding="0" cellspacing="0"><tr valign="bottom">' "$sumGood" "$sumBad"
   for ((i = 0; i < bars; i++)); do
@@ -297,6 +584,14 @@ incident() {
       what='Disk usage went above the warning threshold.'
       why='Rule SYS-01 opens an alert above 85% usage.'
       finding='Check that disk usage is below the 85% threshold again.' ;;
+    RES-01)
+      what='CPU or memory use stayed above 90% for three checks in a row.'
+      why='Rule RES-01 ignores one short peak. It opens an alert only when the high use continues.'
+      finding='Find the program that used the CPU or memory, for example with top.' ;;
+    SVC-01)
+      what='A required service was running and has stopped.'
+      why='Rule SVC-01 compares each check with the earlier ones. A service that was never set up does not open an alert.'
+      finding='Check that the service is running again, and why it stopped.' ;;
     *)
       what='A monitoring rule opened this alert.' why="Rule $(esc "$rule")." finding='Review the evidence.' ;;
   esac
@@ -304,7 +599,7 @@ incident() {
   link alerts '← All alerts'; gap 12
   split
   table "$panel" 14; td 83; badge "$i"; next; status "$i"; echo '</td><td align="right">'
-  mono "$(short_time "${aOpened[1]}") UTC &nbsp; · &nbsp; #$id"; end
+  mono "$(short_time "${aOpened[1]}") UTC &nbsp; · &nbsp; #$id${aMark[1]}"; end
   rule; card; f "$ink" 3 "$what"; gap 9; mono "SOURCE &nbsp; ${aSubject[1]}"; end
   rule
   case $rule in
@@ -422,7 +717,9 @@ history() {
 }
 
 reports() {
-  local rows good=0 bad=0
+  local rows good=0 bad=0 netText=unknown serviceText=unknown
+  if [[ -n $pTime ]]; then netText="$offPolicy of $ports TCP listeners outside policy · $(short_time "$pTime") UTC"; fi
+  if [[ -n $vTime ]]; then serviceText="$servicesUp of $services running · $(short_time "$vTime") UTC"; fi
   rows=$(query "SELECT COALESCE(SUM(CASE WHEN result = 'PASS' THEN 1 ELSE 0 END), 0),
     COALESCE(SUM(CASE WHEN result = 'FAIL' THEN 1 ELSE 0 END), 0) FROM authentication_logs") || rows='unknown unknown'
   read -r good bad <<< "$rows"
@@ -433,8 +730,8 @@ reports() {
   gap; grid CATEGORY SUMMARY
   row; dim 'Incident status'; next; f "$ink" 3 "$pending open · $ack acknowledged · $resolved resolved"; finish
   row; dim 'SSH authentication'; next; f "$ink" 3 "$good successful logins · $bad failed attempts"; finish
-  row; dim 'Network policy'; next; dim 'Sample: 1 of 4 TCP listeners outside policy'; finish
-  row; dim 'Host services'; next; dim 'Sample: 4 running · 0 stopped'; finish; closegrid
+  row; dim 'Network policy'; next; f "$ink" 3 "$netText"; finish
+  row; dim 'Host services'; next; f "$ink" 3 "$serviceText"; finish; closegrid
   gap; section 'Export preview'; queue
 }
 
@@ -458,6 +755,7 @@ show_page() {
 }
 
 print_page() {
+  load_host || fail_page '503 Service Unavailable' 'The database is not available'
   printf 'Content-Type: text/html; charset=UTF-8\r\nCache-Control: no-store\r\n\r\n'
   frame "$1" "$2"
 }
