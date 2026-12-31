@@ -1,16 +1,79 @@
 # SentinelBash
 
-A Linux security monitor written in Bash. It watches one Ubuntu machine, opens an alert when something breaks a rule, and shows everything on a plain HTML website through Apache CGI.
+A Linux security monitor written in Bash. It watches one Ubuntu machine, opens an alert when something breaks a rule, and shows everything on a website.
 
-Homework project for the Operating Systems course.
+All the program logic is Bash. The website is plain HTML, with no CSS and no JavaScript, and Apache creates the pages by running Bash scripts (CGI). It is a homework project for the first-year Operating Systems course at Politehnica Bucharest.
 
-## What it does
+![The overview page with live values](documentation/pictures/step12-overview-live-values.png)
 
-- Every 30 seconds, five workers read the SSH logins, the open ports, the network connections, the CPU, memory and disk use, and the services.
-- Five rules check the results. Example: 5 failed SSH logins from one address in 300 seconds.
-- Each alert goes through a local TCP socket to a receiver, which saves it in MariaDB.
-- On the website, the operator reads the evidence, then acknowledges and resolves the alert. Each change is saved in the history.
-- It also makes daily and weekly reports, a CSV export and a daily backup.
+The full report, with every command explained, is in [SentinelBash-documentation.pdf](documentation/SentinelBash-documentation.pdf).
+
+## The idea
+
+Someone tries many passwords on your server. Ubuntu writes each failed login in its log, but nobody reads the log. SentinelBash reads it every 30 seconds. After 5 failures from one address in 300 seconds, it opens an alert with the evidence. A person then checks the alert on the website and closes it.
+
+A real test: 15 wrong SSH passwords, typed on another computer, became one alert, not 15.
+
+![The evidence of a real alert](documentation/pictures/step12-real-alert-evidence.png)
+
+## How it works
+
+```mermaid
+flowchart TD
+  T[Timer, every 30 s] --> M[main.sh]
+  M --> A[SSH logins]
+  M --> P[Open ports]
+  M --> N[Connections]
+  M --> S[CPU, memory, disk]
+  M --> V[Services]
+  A & P & N & S & V --> D[(MariaDB)]
+  D --> R[alert_manager.sh: the rules]
+  R --> Q[alert_sender.sh: queue on disk]
+  Q -->|TCP 127.0.0.1:9090| C[alert_receiver.sh]
+  C --> D
+  D <--> W[Apache and Bash CGI]
+  W <--> B[Browser]
+```
+
+1. `main.sh` starts five workers at the same time. Each one reads one part of the system.
+2. When all five have finished, `alert_manager.sh` compares the new data with the rules.
+3. A new alert is sent through a TCP socket to a receiver. The receiver checks it and saves it once.
+4. For each page, Apache runs a Bash script that reads the database and prints HTML.
+5. The operator acknowledges and resolves the alert. Each change is saved in the history.
+
+## The rules
+
+| Rule | Opens an alert when |
+|---|---|
+| SSH-01 | One address has 5 failed logins in 300 seconds |
+| NET-01 | A program listens on a port that is not approved |
+| SYS-01 | The disk is more than 85% full (critical above 95%) |
+| RES-01 | CPU or memory use is above 90% for 3 checks in a row |
+| SVC-01 | A service that was running has stopped |
+
+The limits and the approved ports are text files in `config/`.
+
+## Operating system ideas used
+
+| Idea | Where |
+|---|---|
+| Processes and asynchronous work | Five workers started with `&` and collected with `wait` |
+| Synchronization | `flock` allows one cycle at a time. Database transactions protect changes |
+| Sockets | Alerts travel through TCP on 127.0.0.1:9090 |
+| Users and permissions | The monitor and the website use two accounts without administrator rights |
+| Services and timers | systemd starts everything after a restart |
+
+![Five workers running at the same time](documentation/pictures/step12-five-workers-real-data.png)
+
+## Other features
+
+- Login with a hashed password (bcrypt), a 30-minute session and protected forms
+- Replay of an attack, one attempt at a time
+- Daily and weekly reports, and a CSV export
+- Daily backup, and a test that restores it into a separate database
+- 19 tests, all passed. See [test-results.md](documentation/test-results.md)
+
+![Replay of a real alert](documentation/pictures/step16-replay-page.png)
 
 ## Tested with
 
@@ -29,7 +92,7 @@ These steps were done one by one during the project. The complete list has not y
 | `web/`, `cgi-bin/` | Login page, and the scripts that create the other pages |
 | `services/` | systemd services and timers |
 | `tests/` | Invented logins and the test program |
-| `documentation/` | Test results and explanations |
+| `documentation/` | Full report (PDF), presentation script, pictures, test results and explanations |
 | `prototype/` | First design of the interface, with invented data. It works offline |
 
 ## Install
@@ -125,3 +188,7 @@ To turn off the whole machine: `sudo poweroff`.
 - The login page does not limit wrong passwords.
 - If MariaDB stops, new alerts cannot be saved.
 - It watches one machine, and it does not block attackers.
+
+## Sample data and real data
+
+The alerts #102, #103 and #104 are invented examples from `sample.sql`. In the pictures, #105 comes from an invented login file, and #106 and #107 come from the real machine. The `prototype/` folder uses only invented data.
