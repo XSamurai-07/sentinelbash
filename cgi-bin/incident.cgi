@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 source /opt/sentinelbash/scripts/live.sh
 require_login
-case ${QUERY_STRING:-} in
-  id=104) show_page ssh '#104 · SSH login failures' ;;
-  id=103) show_page port '#103 · TCP listener' ;;
-  id=102) show_page disk '#102 · Disk usage' ;;
-  *)      fail_page '404 Not Found' 'Unknown alert' ;;
-esac
+[[ ${QUERY_STRING:-} =~ ^id=([1-9][0-9]{0,8})$ ]] || fail_page '404 Not Found' 'Unknown alert'
+load_one "${BASH_REMATCH[1]}"
+print_page ssh "#${aId[1]} · ${aName[1]}"

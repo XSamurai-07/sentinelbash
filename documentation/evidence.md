@@ -27,6 +27,8 @@ The pictures stay on the Mac and are not saved in Git.
 | 9 | After the correct login, the SentinelBash overview opens | step09-overview-after-login-2026-12-31.webp | - |
 | 9 | Login works, and the Host health bars show the right lengths after the fix | step09-overview-bars-fixed-2026-12-31.webp | - |
 | 10 | 4 failures give no alert, 5 create alert #105 through the socket, and a bad message is rejected | step10-first-automatic-alert-2026-12-31.webp | Crop to the two small windows |
+| 11 | The overview shows alert #105 from the database, created by our own scripts (health and ports are still sample values) | `step11-overview-real-alert-2026-12-31.webp` | Browser tabs at the top |
+| 11 | Alert #105 was acknowledged, then resolved; History has one row for each action | `step11-history-review-2026-12-31.webp` | Browser tabs at the top |
 
 ## Results without a picture
 
