@@ -176,7 +176,7 @@ chart() {
 }
 gauge() {
     table "$panel"; echo '<td>'; f "$text" 2 "$1"; echo '</td><td align="right">'; mono "$2%" "$ink"; end; gap 5
-    echo "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' bgcolor='#E8EDF5'><tr><td bgcolor='#$3' width='$2%' height='7'></td><td></td></tr></table>"
+    echo "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' bgcolor='#E8EDF5'><tr><td bgcolor='#$3' width='$2%' height='7'></td><td width='$((100-$2))%'></td></tr></table>"
 }
 health() {
     b 'Host resources' "$ink" 4; gap 16
@@ -200,7 +200,7 @@ host() {
         esac
         table "$night"; td 70 "$night"; f E6EDFF 2 "$label"
         next
-        echo "<table width='100%' role='presentation' cellpadding='0' cellspacing='0' bgcolor='#34425F'><tr><td height='8' width='$percent%' bgcolor='#$shade'></td><td></td></tr></table>"
+        echo "<table width='100%' role='presentation' cellpadding='0' cellspacing='0' bgcolor='#34425F'><tr><td height='8' width='$percent%' bgcolor='#$shade'></td><td width='$((100-percent))%'></td></tr></table>"
         echo '</td><td width="46" align="right">'; mono "$percent%" FFFFFF; end
         if ((n<2)); then gap 16; fi
     done
