@@ -1,0 +1,254 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Security overview | SentinelBash</title><meta name='viewport' content='width=device-width,initial-scale=1'></head>
+<body bgcolor='#EFF2F6' text='#293752' link='#2449BF' vlink='#2449BF' leftmargin='0' topmargin='0' marginwidth='0' marginheight='0'>
+<header><nav aria-label="Workspace">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#111A33"><tr valign="middle">
+<td align="center" height="66">
+<table role="presentation" width="94%" cellspacing="0" cellpadding="0" bgcolor="#111A33"><tr valign="middle">
+<td width="39" align="left" bgcolor="#111A33"><table role="presentation" cellspacing="0" cellpadding="0">
+<tr><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#111A33"></td></tr>
+<tr><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td></tr>
+<tr><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td></tr>
+<tr><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td></tr>
+<tr><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td></tr>
+<tr><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#111A33"></td></tr>
+<tr><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#111A33"></td></tr>
+<tr><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#111A33"></td></tr>
+</table>
+</td><td width="23%" nowrap>
+<font face="Segoe UI, Arial, sans-serif" color="#FFFFFF" size="5"><b>Sentinel</b></font><font face="Segoe UI, Arial, sans-serif" color="#A4B9FF" size="5"><b>Bash</b></font>&nbsp; &nbsp;</td>
+<td width="8%" align="center" nowrap>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="8" bgcolor="#304997"><tr valign="middle">
+<td align="center" nowrap aria-current="page">
+<font face="Segoe UI, Arial, sans-serif" color="#FFFFFF" size="2"><b>Overview</b></font></td></tr></table>
+</td>
+<td width="8%" align="center" nowrap>
+<a href="babalerts.html"><font face="Segoe UI, Arial, sans-serif" color="#DCE6FF" size="2">Alerts</font></a></td>
+<td width="8%" align="center" nowrap>
+<a href="bablogins.html"><font face="Segoe UI, Arial, sans-serif" color="#DCE6FF" size="2">Logins</font></a></td>
+<td width="8%" align="center" nowrap>
+<a href="babnetwork.html"><font face="Segoe UI, Arial, sans-serif" color="#DCE6FF" size="2">Network</font></a></td>
+<td width="8%" align="center" nowrap>
+<a href="babsystem.html"><font face="Segoe UI, Arial, sans-serif" color="#DCE6FF" size="2">System</font></a></td>
+<td width="8%" align="center" nowrap>
+<a href="babhistory.html"><font face="Segoe UI, Arial, sans-serif" color="#DCE6FF" size="2">History</font></a></td>
+<td width="8%" align="center" nowrap>
+<a href="babreports.html"><font face="Segoe UI, Arial, sans-serif" color="#DCE6FF" size="2">Reports</font></a></td>
+<td width="16%" align="right" nowrap>
+<font face="Consolas, Courier New, monospace" color="#74E5C3" size="2">● ONLINE</font><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="2"></td></tr></table>
+<font face="Segoe UI, Arial, sans-serif" color="#DCE6FF" size="2">ubuntu-lab</font></td></tr></table>
+</td></tr></table>
+</nav></header>
+<table role="presentation" width="94%" align="center" cellspacing="0" cellpadding="0"><tr><td><main>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="18"></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#EFF2F6"><tr valign="middle">
+<td><div role="heading" aria-level="1">
+<font face="Segoe UI, Arial, sans-serif" color="#131C34" size="6"><b>Security overview</b></font></div>
+</td><td align="right">
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">27 DEC 2026 &nbsp; / &nbsp; 15:00 UTC</font> &nbsp; &nbsp; 
+<font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2"><b>DEMO</b></font></td></tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="16"></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#EFF2F6"><tr valign="top">
+<td width="64%" align="left" bgcolor="#FFFFFF"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF"><tr valign="middle">
+<td width="6" align="left" bgcolor="#EB553F"></td><td>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="20" bgcolor="#FFFFFF"><tr valign="middle">
+<td>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF"><tr valign="middle">
+<td>
+<font face="Consolas, Courier New, monospace" color="#2449BF" size="2">IN PROGRESS &nbsp; / &nbsp; #104</font></td><td align="right">
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">14:54 UTC</font></td></tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="8"></td></tr></table>
+<font face="Segoe UI, Arial, sans-serif" color="#131C34" size="5"><b>5 failed SSH logins in 4m 18s</b></font><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="6"></td></tr></table>
+<font face="Segoe UI, Arial, sans-serif" color="#293752" size="3">Source </font><font face="Consolas, Courier New, monospace" color="#131C34" size="2">192.168.1.50</font><font face="Segoe UI, Arial, sans-serif" color="#293752" size="3"> &nbsp;·&nbsp; Account </font><font face="Segoe UI, Arial, sans-serif" color="#131C34" size="3"><b>admin</b></font><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="18"></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF"><tr valign="middle">
+<td>
+<table role="presentation" bgcolor="#2D4DD6" cellspacing="0" cellpadding="10"><tr><td align="center" nowrap><a href="babssh.html"><font face="Segoe UI, Arial, sans-serif" color="#FFFFFF" size="2"><b>&nbsp; Investigate #104 &nbsp; → &nbsp;</b></font></a></td></tr></table>
+</td><td align="right">
+<a href="babreplay1.html"><font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2">Replay 5 attempts ▷</font></a></td></tr></table>
+</td></tr></table>
+</td></tr></table>
+</td><td width="18" bgcolor="#EFF2F6"></td><td width="34%" align="left" bgcolor="#111A33"><table role="presentation" width="100%" cellspacing="0" cellpadding="18" bgcolor="#111A33"><tr valign="middle">
+<td>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#111A33"><tr valign="middle">
+<td>
+<font face="Segoe UI, Arial, sans-serif" color="#FFFFFF" size="4"><b>Host health</b></font></td><td align="right">
+<a href="babsystem.html"><font face="Segoe UI, Arial, sans-serif" color="#8AF1CD" size="2">4 / 4 services up →</font></a></td></tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="11"></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#111A33"><tr valign="middle">
+<td width="70" align="left" bgcolor="#111A33"><font face="Segoe UI, Arial, sans-serif" color="#E6EDFF" size="2">CPU</font></td><td>
+<table width='100%' role='presentation' cellpadding='0' cellspacing='0' bgcolor='#34425F'><tr><td height='8' width='28%' bgcolor='#75DCC5'></td><td></td></tr></table>
+</td><td width="46" align="right">
+<font face="Consolas, Courier New, monospace" color="#FFFFFF" size="2">28%</font></td></tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="16"></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#111A33"><tr valign="middle">
+<td width="70" align="left" bgcolor="#111A33"><font face="Segoe UI, Arial, sans-serif" color="#E6EDFF" size="2">Memory</font></td><td>
+<table width='100%' role='presentation' cellpadding='0' cellspacing='0' bgcolor='#34425F'><tr><td height='8' width='62%' bgcolor='#87A4FF'></td><td></td></tr></table>
+</td><td width="46" align="right">
+<font face="Consolas, Courier New, monospace" color="#FFFFFF" size="2">62%</font></td></tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="16"></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#111A33"><tr valign="middle">
+<td width="70" align="left" bgcolor="#111A33"><font face="Segoe UI, Arial, sans-serif" color="#E6EDFF" size="2">Disk</font></td><td>
+<table width='100%' role='presentation' cellpadding='0' cellspacing='0' bgcolor='#34425F'><tr><td height='8' width='74%' bgcolor='#FAC279'></td><td></td></tr></table>
+</td><td width="46" align="right">
+<font face="Consolas, Courier New, monospace" color="#FFFFFF" size="2">74%</font></td></tr></table>
+</td></tr></table>
+</td></tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="18"></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF"><tr valign="middle">
+<td width="25%" align="left" bgcolor="#FFFFFF"><table role="presentation" width="100%" cellspacing="0" cellpadding="13" bgcolor="#FFFFFF"><tr valign="middle">
+<td>
+<font face="Segoe UI, Arial, sans-serif" color="#131C34" size="5"><b>0</b></font> &nbsp; 
+<a href="babopen.html"><font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2">Open</font></a></td></tr></table>
+</td><td width="2" bgcolor="#DCE3EE"></td><td width="25%" align="left" bgcolor="#FFFFFF"><table role="presentation" width="100%" cellspacing="0" cellpadding="13" bgcolor="#FFFFFF"><tr valign="middle">
+<td>
+<font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="5"><b>1</b></font> &nbsp; 
+<a href="babreview.html"><font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2">Acknowledged</font></a></td></tr></table>
+</td><td width="2" bgcolor="#DCE3EE"></td><td width="25%" align="left" bgcolor="#FFFFFF"><table role="presentation" width="100%" cellspacing="0" cellpadding="13" bgcolor="#FFFFFF"><tr valign="middle">
+<td>
+<font face="Segoe UI, Arial, sans-serif" color="#07674D" size="5"><b>2</b></font> &nbsp; 
+<a href="babclosed.html"><font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2">Resolved</font></a></td></tr></table>
+</td><td width="2" bgcolor="#DCE3EE"></td><td width="25%" align="left" bgcolor="#FFFFFF"><table role="presentation" width="100%" cellspacing="0" cellpadding="13" bgcolor="#FFFFFF"><tr valign="middle">
+<td>
+<font face="Segoe UI, Arial, sans-serif" color="#8E490A" size="5"><b>1</b></font> &nbsp; 
+<a href="bablisteners.html"><font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2">Unapproved port</font></a></td></tr></table>
+</td></tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="18"></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#EFF2F6"><tr valign="top">
+<td width="64%" align="left" bgcolor="#FFFFFF"><table role="presentation" width="100%" cellspacing="0" cellpadding="14" bgcolor="#FFFFFF"><tr valign="middle">
+<td>
+<font face="Segoe UI, Arial, sans-serif" color="#131C34" size="4"><b>Recent incidents</b></font></td><td align="right">
+<a href="babalerts.html"><font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2">View all →</font></a></td></tr></table>
+<table width='100%' role='presentation' cellspacing='0' cellpadding='0'><tr><td height='1' bgcolor='#DCE3EE'></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="11" bgcolor="#FFFFFF"><tr valign="middle">
+<td width="78" align="left" bgcolor="#FFFFFF"><table role="presentation" cellpadding="4" cellspacing="0" bgcolor="#FFE8E5"><tr><td><font face="Segoe UI, Arial, sans-serif" color="#B72A30" size="2"><b>&nbsp;High&nbsp;</b></font></td></tr></table>
+</td><td>
+<a href="babssh.html"><font face="Segoe UI, Arial, sans-serif" color="#131C34" size="3"><b>Repeated SSH login failures</b></font></a><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="3"></td></tr></table>
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">#104 &nbsp; · &nbsp; 192.168.1.50</font></td><td align="right" nowrap>
+<font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2">● &nbsp;Acknowledged</font><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="3"></td></tr></table>
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">14:54 UTC</font></td></tr></table>
+<table width='100%' role='presentation' cellspacing='0' cellpadding='0'><tr><td height='1' bgcolor='#DCE3EE'></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="11" bgcolor="#FFFFFF"><tr valign="middle">
+<td width="78" align="left" bgcolor="#FFFFFF"><table role="presentation" cellpadding="4" cellspacing="0" bgcolor="#FFF0CF"><tr><td><font face="Segoe UI, Arial, sans-serif" color="#8E490A" size="2"><b>&nbsp;Medium&nbsp;</b></font></td></tr></table>
+</td><td>
+<a href="babport.html"><font face="Segoe UI, Arial, sans-serif" color="#131C34" size="3"><b>Unapproved TCP listener</b></font></a><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="3"></td></tr></table>
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">#103 &nbsp; · &nbsp; 0.0.0.0:8080</font></td><td align="right" nowrap>
+<font face="Segoe UI, Arial, sans-serif" color="#07674D" size="2">● &nbsp;Resolved</font><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="3"></td></tr></table>
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">14:25 UTC</font></td></tr></table>
+<table width='100%' role='presentation' cellspacing='0' cellpadding='0'><tr><td height='1' bgcolor='#DCE3EE'></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="11" bgcolor="#FFFFFF"><tr valign="middle">
+<td width="78" align="left" bgcolor="#FFFFFF"><table role="presentation" cellpadding="4" cellspacing="0" bgcolor="#E5EEFF"><tr><td><font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2"><b>&nbsp;Low&nbsp;</b></font></td></tr></table>
+</td><td>
+<a href="babdisk.html"><font face="Segoe UI, Arial, sans-serif" color="#131C34" size="3"><b>Disk usage above 85%</b></font></a><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="3"></td></tr></table>
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">#102 &nbsp; · &nbsp; /var</font></td><td align="right" nowrap>
+<font face="Segoe UI, Arial, sans-serif" color="#07674D" size="2">● &nbsp;Resolved</font><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="3"></td></tr></table>
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">12:08 UTC</font></td></tr></table>
+</td><td width="18" bgcolor="#EFF2F6"></td><td width="34%" align="left" bgcolor="#FFFFFF"><table role="presentation" width="100%" cellspacing="0" cellpadding="16" bgcolor="#FFFFFF"><tr valign="middle">
+<td>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF"><tr valign="middle">
+<td>
+<font face="Segoe UI, Arial, sans-serif" color="#131C34" size="4"><b>SSH logins</b></font></td><td align="right">
+<a href="babhour.html"><font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2">1 h</font></a> &nbsp; 
+<font face="Segoe UI, Arial, sans-serif" color="#07674D" size="2"><b>6 h</b></font></td></tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="14"></td></tr></table>
+<font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2">■ &nbsp;45 successful</font> &nbsp; &nbsp; 
+<font face="Segoe UI, Arial, sans-serif" color="#B72A30" size="2">■ &nbsp;8 failed</font><font face="Segoe UI, Arial, sans-serif" color="#53637B" size="2"> &nbsp; · &nbsp; 15 min intervals</font><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="12"></td></tr></table>
+<table width="100%" role="img" aria-label="SSH logins per 15 minutes. Five failures in the final interval." cellpadding="0" cellspacing="0"><tr valign="bottom">
+<td align="center" width="4%" height="96" title="09:00 UTC · 2 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='32' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="09:15 UTC · 3 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='48' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="09:30 UTC · 1 successful, 1 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='16' bgcolor='#B72A30'></td></tr>
+<tr><td height='16' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="09:45 UTC · 2 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='32' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="10:00 UTC · 4 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='64' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="10:15 UTC · 2 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='32' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="10:30 UTC · 3 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='48' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="10:45 UTC · 1 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='16' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="11:00 UTC · 2 successful, 1 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='16' bgcolor='#B72A30'></td></tr>
+<tr><td height='32' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="11:15 UTC · 1 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='16' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="11:30 UTC · 1 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='16' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="11:45 UTC · 3 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='48' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="12:00 UTC · 2 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='32' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="12:15 UTC · 4 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='64' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="12:30 UTC · 2 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='32' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="12:45 UTC · 3 successful, 1 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='16' bgcolor='#B72A30'></td></tr>
+<tr><td height='48' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="13:00 UTC · 1 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='16' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="13:15 UTC · 1 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='16' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="13:30 UTC · 2 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='32' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="13:45 UTC · 1 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='16' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="14:00 UTC · 2 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='32' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="14:15 UTC · 0 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+</table></td>
+<td align="center" width="4%" height="96" title="14:30 UTC · 1 successful, 0 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='16' bgcolor='#4664D7'></td></tr>
+</table></td>
+<td align="center" width="4%" height="96" title="14:45 UTC · 1 successful, 5 failed"><table role="presentation" width="65%" cellpadding="0" cellspacing="0">
+<tr><td height='80' bgcolor='#B72A30'></td></tr>
+<tr><td height='16' bgcolor='#4664D7'></td></tr>
+</table></td>
+</tr></table>
+<table width='100%' role='presentation' cellspacing='0' cellpadding='0'><tr><td height='1' bgcolor='#DCE3EE'></td></tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="6"></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF"><tr valign="middle">
+<td>
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">09:00</font></td>
+<td>
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">11:00</font></td>
+<td>
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">13:00</font></td>
+</tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="14"></td></tr></table>
+<a href="babfailures.html"><font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2">All failed logins · 6 h →</font></a></td></tr></table>
+</td></tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="16"></td></tr></table>
+<table width='100%' role='presentation' cellspacing='0' cellpadding='0'><tr><td height='1' bgcolor='#DCE3EE'></td></tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="10"></td></tr></table>
+<footer>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#EFF2F6"><tr valign="middle">
+<td>
+<font face="Segoe UI, Arial, sans-serif" color="#53637B" size="2">SentinelBash &nbsp; / &nbsp; Sample data &nbsp; · &nbsp; 192.168.1.100</font></td><td align="right">
+<a href="../index.html"><font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2">Restart demo</font></a></td></tr></table>
+</footer>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="16"></td></tr></table>
+</main></td></tr></table></body></html>

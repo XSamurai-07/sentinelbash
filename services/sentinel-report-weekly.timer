@@ -1,0 +1,10 @@
+[Unit]
+Description=Create the weekly SentinelBash report
+
+[Timer]
+OnCalendar=Mon *-*-* 00:10:00
+Persistent=true
+Unit=sentinel-report@weekly.service
+
+[Install]
+WantedBy=timers.target

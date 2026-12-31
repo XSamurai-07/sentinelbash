@@ -1,0 +1,8 @@
+[Unit]
+Description=SentinelBash monitoring cycle
+After=mariadb.service sentinel-receiver.service
+
+[Service]
+Type=oneshot
+User=sentinel
+ExecStart=/opt/sentinelbash/scripts/main.sh

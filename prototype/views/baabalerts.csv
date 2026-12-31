@@ -1,0 +1,4 @@
+id,time_utc,severity,event,source,status
+104,2026-12-27 14:54,High,Repeated SSH login failures,192.168.1.50,Resolved
+103,2026-12-27 14:25,Medium,Unapproved TCP listener,0.0.0.0:8080,Resolved
+102,2026-12-27 12:08,Low,Disk usage above 85%,/var,Resolved

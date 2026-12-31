@@ -1,0 +1,8 @@
+[Unit]
+Description=SentinelBash %i report
+After=mariadb.service
+
+[Service]
+Type=oneshot
+User=sentinel
+ExecStart=/opt/sentinelbash/scripts/report.sh %i

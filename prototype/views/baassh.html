@@ -1,0 +1,134 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><title>#104 · SSH login failures | SentinelBash</title><meta name='viewport' content='width=device-width,initial-scale=1'></head>
+<body bgcolor='#EFF2F6' text='#293752' link='#2449BF' vlink='#2449BF' leftmargin='0' topmargin='0' marginwidth='0' marginheight='0'>
+<header><nav aria-label="Workspace">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#111A33"><tr valign="middle">
+<td align="center" height="66">
+<table role="presentation" width="94%" cellspacing="0" cellpadding="0" bgcolor="#111A33"><tr valign="middle">
+<td width="39" align="left" bgcolor="#111A33"><table role="presentation" cellspacing="0" cellpadding="0">
+<tr><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#111A33"></td></tr>
+<tr><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td></tr>
+<tr><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td></tr>
+<tr><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td></tr>
+<tr><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td></tr>
+<tr><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#111A33"></td></tr>
+<tr><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#FFFFFF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#111A33"></td></tr>
+<tr><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#7C99FF"></td><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#111A33"></td><td width="4" height="4" bgcolor="#111A33"></td></tr>
+</table>
+</td><td width="23%" nowrap>
+<font face="Segoe UI, Arial, sans-serif" color="#FFFFFF" size="5"><b>Sentinel</b></font><font face="Segoe UI, Arial, sans-serif" color="#A4B9FF" size="5"><b>Bash</b></font>&nbsp; &nbsp;</td>
+<td width="8%" align="center" nowrap>
+<a href="baaindex.html"><font face="Segoe UI, Arial, sans-serif" color="#DCE6FF" size="2">Overview</font></a></td>
+<td width="8%" align="center" nowrap>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="8" bgcolor="#304997"><tr valign="middle">
+<td align="center" nowrap aria-current="page">
+<font face="Segoe UI, Arial, sans-serif" color="#FFFFFF" size="2"><b>Alerts</b></font></td></tr></table>
+</td>
+<td width="8%" align="center" nowrap>
+<a href="baalogins.html"><font face="Segoe UI, Arial, sans-serif" color="#DCE6FF" size="2">Logins</font></a></td>
+<td width="8%" align="center" nowrap>
+<a href="baanetwork.html"><font face="Segoe UI, Arial, sans-serif" color="#DCE6FF" size="2">Network</font></a></td>
+<td width="8%" align="center" nowrap>
+<a href="baasystem.html"><font face="Segoe UI, Arial, sans-serif" color="#DCE6FF" size="2">System</font></a></td>
+<td width="8%" align="center" nowrap>
+<a href="baahistory.html"><font face="Segoe UI, Arial, sans-serif" color="#DCE6FF" size="2">History</font></a></td>
+<td width="8%" align="center" nowrap>
+<a href="baareports.html"><font face="Segoe UI, Arial, sans-serif" color="#DCE6FF" size="2">Reports</font></a></td>
+<td width="16%" align="right" nowrap>
+<font face="Consolas, Courier New, monospace" color="#74E5C3" size="2">● ONLINE</font><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="2"></td></tr></table>
+<font face="Segoe UI, Arial, sans-serif" color="#DCE6FF" size="2">ubuntu-lab</font></td></tr></table>
+</td></tr></table>
+</nav></header>
+<table role="presentation" width="94%" align="center" cellspacing="0" cellpadding="0"><tr><td><main>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="18"></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#EFF2F6"><tr valign="middle">
+<td><div role="heading" aria-level="1">
+<font face="Segoe UI, Arial, sans-serif" color="#131C34" size="6"><b>#104 · SSH login failures</b></font></div>
+</td><td align="right">
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">27 DEC 2026 &nbsp; / &nbsp; 15:00 UTC</font> &nbsp; &nbsp; 
+<font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2"><b>DEMO</b></font></td></tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="16"></td></tr></table>
+<a href="baaalerts.html"><font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2">← All alerts</font></a><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="12"></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#EFF2F6"><tr valign="top">
+<td width="64%" align="left" bgcolor="#FFFFFF"><table role="presentation" width="100%" cellspacing="0" cellpadding="14" bgcolor="#FFFFFF"><tr valign="middle">
+<td width="83" align="left" bgcolor="#FFFFFF"><table role="presentation" cellpadding="4" cellspacing="0" bgcolor="#FFE8E5"><tr><td><font face="Segoe UI, Arial, sans-serif" color="#B72A30" size="2"><b>&nbsp;High&nbsp;</b></font></td></tr></table>
+</td><td>
+<font face="Segoe UI, Arial, sans-serif" color="#07674D" size="2">● &nbsp;Resolved</font></td><td align="right">
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">14:54 UTC &nbsp; · &nbsp; ubuntu-lab</font></td></tr></table>
+<table width='100%' role='presentation' cellspacing='0' cellpadding='0'><tr><td height='1' bgcolor='#DCE3EE'></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="16" bgcolor="#FFFFFF"><tr valign="middle">
+<td>
+<font face="Segoe UI, Arial, sans-serif" color="#131C34" size="3">Five SSH attempts to sign in as admin failed in 4 min 18 sec.</font><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="9"></td></tr></table>
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">SOURCE &nbsp; 192.168.1.50</font></td></tr></table>
+<table width='100%' role='presentation' cellspacing='0' cellpadding='0'><tr><td height='1' bgcolor='#DCE3EE'></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="14" bgcolor="#FFFFFF"><tr valign="middle">
+<td>
+<font face="Segoe UI, Arial, sans-serif" color="#131C34" size="4"><b>SSH evidence</b></font></td><td align="right">
+<a href="baareplay1.html"><font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2">Replay attempts ▷</font></a></td></tr></table>
+<table width='100%' bgcolor='#FFFFFF' cellpadding='11' cellspacing='0'><thead><tr align='left' bgcolor='#EDF1FA'>
+<th scope="col">
+<font face="Consolas, Courier New, monospace" color="#465774" size="2">TIME · UTC</font></th>
+<th scope="col">
+<font face="Consolas, Courier New, monospace" color="#465774" size="2">ACCOUNT</font></th>
+<th scope="col">
+<font face="Consolas, Courier New, monospace" color="#465774" size="2">SOURCE IP</font></th>
+<th scope="col">
+<font face="Consolas, Courier New, monospace" color="#465774" size="2">RESULT</font></th>
+</tr></thead><tbody>
+<tr bgcolor='#FFFFFF'><td>
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">14:54:20</font></td><td>
+<font face="Segoe UI, Arial, sans-serif" color="#293752" size="2"><b>admin</b></font></td><td>
+<font face="Consolas, Courier New, monospace" color="#131C34" size="2">192.168.1.50</font></td><td>
+<font face="Segoe UI, Arial, sans-serif" color="#B72A30" size="2">Failed</font></td></tr>
+<tr bgcolor='#FFFFFF'><td>
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">14:53:49</font></td><td>
+<font face="Segoe UI, Arial, sans-serif" color="#293752" size="2"><b>admin</b></font></td><td>
+<font face="Consolas, Courier New, monospace" color="#131C34" size="2">192.168.1.50</font></td><td>
+<font face="Segoe UI, Arial, sans-serif" color="#B72A30" size="2">Failed</font></td></tr>
+<tr bgcolor='#FFFFFF'><td>
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">14:52:15</font></td><td>
+<font face="Segoe UI, Arial, sans-serif" color="#293752" size="2"><b>admin</b></font></td><td>
+<font face="Consolas, Courier New, monospace" color="#131C34" size="2">192.168.1.50</font></td><td>
+<font face="Segoe UI, Arial, sans-serif" color="#B72A30" size="2">Failed</font></td></tr>
+<tr bgcolor='#FFFFFF'><td>
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">14:51:41</font></td><td>
+<font face="Segoe UI, Arial, sans-serif" color="#293752" size="2"><b>admin</b></font></td><td>
+<font face="Consolas, Courier New, monospace" color="#131C34" size="2">192.168.1.50</font></td><td>
+<font face="Segoe UI, Arial, sans-serif" color="#B72A30" size="2">Failed</font></td></tr>
+<tr bgcolor='#FFFFFF'><td>
+<font face="Consolas, Courier New, monospace" color="#53637B" size="2">14:50:02</font></td><td>
+<font face="Segoe UI, Arial, sans-serif" color="#293752" size="2"><b>admin</b></font></td><td>
+<font face="Consolas, Courier New, monospace" color="#131C34" size="2">192.168.1.50</font></td><td>
+<font face="Segoe UI, Arial, sans-serif" color="#B72A30" size="2">Failed</font></td></tr>
+</tbody></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="16" bgcolor="#FFFFFF"><tr valign="middle">
+<td>
+<details><summary>
+<font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2"><b>Why this alert fired</b></font></summary>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="8"></td></tr></table>
+<font face="Segoe UI, Arial, sans-serif" color="#53637B" size="2">Rule SSH-01 counts failed logins by source IP over five minutes. Five failures trigger review. This alone does not prove a compromise.</font></details>
+</td></tr></table>
+</td><td width="18" bgcolor="#EFF2F6"></td><td width="34%" align="left" bgcolor="#FFFFFF"><table role="presentation" width="100%" cellspacing="0" cellpadding="18" bgcolor="#FFFFFF"><tr valign="middle">
+<td>
+<font face="Segoe UI, Arial, sans-serif" color="#131C34" size="4"><b>Investigation</b></font><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="12"></td></tr></table>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF"><tr valign="middle">
+<td width="33%" height="6" bgcolor="#2D4DD6"></td><td width="4" bgcolor="#FFFFFF"></td><td width="33%" height="6" bgcolor="#2D4DD6"></td><td width="4" bgcolor="#FFFFFF"></td><td width="33%" height="6" bgcolor="#2D4DD6"></td></tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="13"></td></tr></table>
+<font face="Consolas, Courier New, monospace" color="#2449BF" size="2">STEP 3 / 3</font><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="8"></td></tr></table>
+<font face="Segoe UI, Arial, sans-serif" color="#07674D" size="3"><b>✓ &nbsp; Resolved</b></font><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="10"></td></tr></table>
+<font face="Segoe UI, Arial, sans-serif" color="#293752" size="3">The operator confirmed a scheduled test. There was no successful login from this address in the sample.</font><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="16"></td></tr></table>
+<a href="baahistory.html"><font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2">View activity history →</font></a><table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="19"></td></tr></table>
+<table width='100%' role='presentation' cellspacing='0' cellpadding='0'><tr><td height='1' bgcolor='#DCE3EE'></td></tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="14"></td></tr></table>
+<a href="baaindex.html"><font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2">Back to overview</font></a></td></tr></table>
+</td></tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="16"></td></tr></table>
+<table width='100%' role='presentation' cellspacing='0' cellpadding='0'><tr><td height='1' bgcolor='#DCE3EE'></td></tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="10"></td></tr></table>
+<footer>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#EFF2F6"><tr valign="middle">
+<td>
+<font face="Segoe UI, Arial, sans-serif" color="#53637B" size="2">SentinelBash &nbsp; / &nbsp; Sample data &nbsp; · &nbsp; 192.168.1.100</font></td><td align="right">
+<a href="../index.html"><font face="Segoe UI, Arial, sans-serif" color="#2449BF" size="2">Restart demo</font></a></td></tr></table>
+</footer>
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td height="16"></td></tr></table>
+</main></td></tr></table></body></html>

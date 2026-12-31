@@ -1,0 +1,6 @@
+*.log
+*.sql.gz
+.DS_Store
+users
+data/
+documentation/step*

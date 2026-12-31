@@ -1,0 +1,7 @@
+[Unit]
+Description=Back up the SentinelBash database
+After=mariadb.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/sentinelbash/scripts/backup.sh
