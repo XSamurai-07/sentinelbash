@@ -26,6 +26,7 @@ The pictures stay on the Mac and are not saved in Git.
 | 9 | The login page opens in the Mac's browser | step09-login-page-2026-12-31.webp | Browser tabs at the top: crop |
 | 9 | After the correct login, the SentinelBash overview opens | step09-overview-after-login-2026-12-31.webp | - |
 | 9 | Login works, and the Host health bars show the right lengths after the fix | step09-overview-bars-fixed-2026-12-31.webp | - |
+| 10 | 4 failures give no alert, 5 create alert #105 through the socket, and a bad message is rejected | step10-first-automatic-alert-2026-12-31.webp | Crop to the two small windows |
 
 ## Results without a picture
 
