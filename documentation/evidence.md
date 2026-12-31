@@ -39,6 +39,7 @@ The pictures stay on the Mac and are not saved in Git.
 ## Results without a picture
 
 - Step 4: first Git commit `84d639c`, "Create project structure", 457 files.
+- Steps 13 to 16: see `test-results.md` (19 tests passed, restart, restore, timing).
 
 ## Problems solved
 
