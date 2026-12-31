@@ -26,6 +26,7 @@ The pictures stay on the Mac and are not saved in Git.
 | 9 | The login page opens in the Mac's browser | step09-login-page-2026-12-31.webp | Browser tabs at the top: crop |
 | 9 | After the correct login, the SentinelBash overview opens | step09-overview-after-login-2026-12-31.webp | - |
 | 9 | Login works, and the Host health bars show the right lengths after the fix | step09-overview-bars-fixed-2026-12-31.webp | - |
+| 10 | The files were copied to Ubuntu and committed in Git | step10-git-and-copy-2026-12-31.webp | - |
 | 10 | 4 failures give no alert, 5 create alert #105 through the socket, and a bad message is rejected | step10-first-automatic-alert-2026-12-31.webp | Crop to the two small windows |
 | 11 | The overview shows alert #105 from the database, created by our own scripts (health and ports are still sample values) | `step11-overview-real-alert-2026-12-31.webp` | Browser tabs at the top |
 | 11 | Alert #105 was acknowledged, then resolved; History has one row for each action | `step11-history-review-2026-12-31.webp` | Browser tabs at the top |
@@ -35,6 +36,11 @@ The pictures stay on the Mac and are not saved in Git.
 | 12 | The overview shows live values from Ubuntu: CPU, memory, disk, ports, logins and the current date | step12-overview-live-values-2026-12-31.webp | Browser tabs at the top: crop |
 | 12 | Alert #107 lists its evidence, 15 real failed logins as fakeuser, and was resolved | step12-real-alert-evidence-2026-12-31.webp | Browser tabs at the top: crop |
 | 12 | The System page shows live resources, the state of each service, and the last run of the five workers | step12-system-page-live-2026-12-31.webp | Browser tabs at the top: crop |
+| 13 | The Reports page lists the saved daily and weekly reports (made on the Mac from the real page output of Ubuntu, not a screenshot) | step13-reports-page-2026-12-31.png | - |
+| 13 | The weekly report (made on the Mac from the real page output of Ubuntu, not a screenshot) | step13-weekly-report-2026-12-31.png | - |
+| 15 | The Network page with approved ports (made on the Mac from the real page output of Ubuntu, not a screenshot) | step15-network-page-2026-12-31.png | - |
+| 15 | The System page with 4 of 4 services running (made on the Mac from the real page output of Ubuntu, not a screenshot) | step15-system-page-2026-12-31.png | - |
+| 16 | The replay of the real alert #107 (made on the Mac from the real page output of Ubuntu, not a screenshot) | step16-replay-page-2026-12-31.png | - |
 
 ## Results without a picture
 
